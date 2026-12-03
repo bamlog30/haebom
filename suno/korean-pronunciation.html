@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno 한국어 발음, 소리 나는 대로 쓰면 될까? (v6 실험) | 해봄</title>
+<meta name="description" content="Suno v6에서 한국어 가사를 맞춤법대로 쓸 때와 소리 나는 대로 쓸 때 발음을 직접 비교했습니다. 결론: 맞춤법대로 쓰고, 바꿔야 한다면 흔한 글자로.">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e1dc;--accent:#5b4bdb;--accent-soft:#ece9ff;--good:#1f8a4c;--bad:#c4372f}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e22;--text:#f2f2f4;--muted:#a0a0a8;--line:#33333a;--accent:#8f82ff;--accent-soft:#2b2747;--good:#4cc282;--bad:#ff6b61}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:28px 16px 60px}
+.tag{display:inline-block;font-size:.75rem;background:var(--accent-soft);color:var(--text);padding:2px 10px;border-radius:999px;margin-bottom:8px}
+h1{font-size:1.55rem;line-height:1.35;margin:0 0 6px}
+.meta{color:var(--muted);font-size:.85rem;margin:0 0 22px}
+h2{font-size:1.15rem;margin:34px 0 10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.summary{border-left:4px solid var(--accent)}
+.summary ol{margin:6px 0 0;padding-left:20px}
+pre{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:.9rem;white-space:pre-wrap;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+.good{color:var(--good);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.listen{display:flex;flex-direction:column;gap:8px}
+.listen a,.listen span{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-decoration:none;font-size:.92rem}
+.listen span{color:var(--muted)}
+.muted{color:var(--muted);font-size:.88rem}
+.back{color:var(--muted);text-decoration:none;font-size:.85rem;display:inline-block;margin-bottom:10px}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;padding:12px;border-radius:12px;margin-top:10px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← 해봄</a><br>
+<span class="tag">해봄 · AI 음악 · 실험 01</span>
+<h1>Suno 한국어 발음, 소리 나는 대로 쓰면 좋아질까?</h1>
+<p class="meta">2026년 12월 · Suno v6 · 직접 생성하고 들어서 비교했어요</p>
+
+<div class="box summary">
+<b>결론부터</b>
+<ol>
+<li>가사는 <b>맞춤법대로</b> 쓰는 게 발음이 가장 좋았어요.</li>
+<li>소리 나는 대로 바꾸면 오히려 나빠질 수 있어요. 특히 <b>평소 잘 안 쓰는 글자</b>(쫃, 쫏)가 문제였어요.</li>
+<li>꼭 바꿔야 한다면 <b>흔한 글자로</b> 바꾸세요. (쫃껴 ❌ → 쪼껴 ⭕)</li>
+</ol>
+</div>
+
+<h2>왜 실험했나</h2>
+<p>Suno로 한국어 노래를 만들면 발음이 뭉개지거나 이상하게 들릴 때가 있어요. 그래서 흔히 "가사를 소리 나는 대로 적으면 좋아진다"는 팁이 돌아다니는데, 최신 버전(v6)에서도 맞는지 직접 확인해 봤어요.</p>
+
+<h2>실험 방법</h2>
+<p>한 번에 <b>하나만</b> 바꾸고 나머지는 똑같이 뒀어요.</p>
+<div class="box">
+<b>고정 조건</b>
+<ul class="muted" style="margin:6px 0 0;padding-left:18px">
+<li>모델: v6 (모바일 앱, 고급 모드)</li>
+<li>스타일: <code>korean ballad, female vocals, piano, 72 bpm</code></li>
+<li>다른 설정은 기본값, 버전마다 2곡 생성</li>
+</ul>
+</div>
+<p><b>원문 가사</b> (직접 쓴 곡의 일부)</p>
+<pre>[Verse]
+음악이 하고싶었어
+하지만 현실에 쫓겨
+고민만 하고있었어
+이제는 너에게 기대</pre>
+
+<h2>1차: 원문 vs 소리 나는 대로</h2>
+<table>
+<tr><th>버전</th><th>표기</th><th>결과</th></tr>
+<tr><td>원문</td><td>음악이 하고싶었어 / 현실에 쫓겨 …</td><td class="good">가장 좋음</td></tr>
+<tr><td>전부 변환</td><td>으마기 하고시퍼써 / 현시레 쫃껴 …</td><td class="bad">원문보다 나쁨</td></tr>
+<tr><td>일부 변환</td><td>음악이 하고시퍼써 / 현실에 쫃껴 …</td><td class="bad">원문보다 나쁨</td></tr>
+</table>
+<p>차이가 가장 크게 난 건 <b>받침</b>이었어요. 특히 원문 <b>"쫓겨"</b>는 자연스러웠는데, 표준 발음대로 적은 <b>"쫃껴"</b>는 확실히 어색했어요.</p>
+
+<h2>2차: 그럼 어떤 글자가 문제일까?</h2>
+<p>"쫃"은 실제 문장에서 거의 안 쓰는 글자예요. 그래서 "쫓겨" 한 단어만 여러 표기로 바꿔 다시 비교했어요.</p>
+<table>
+<tr><th>표기</th><th>결과</th></tr>
+<tr><td>쫓겨 (원문)</td><td class="good">좋음</td></tr>
+<tr><td>쪼껴</td><td class="good">괜찮음</td></tr>
+<tr><td>쪽겨</td><td class="good">괜찮음</td></tr>
+<tr><td>쫃껴</td><td class="bad">이상함</td></tr>
+<tr><td>쫏겨</td><td class="bad">이상함 · 한 곡은 "쫏"이 빠지고 "겨"만, 다른 곡은 "옰"처럼 들림</td></tr>
+</table>
+<p>문제는 "소리 나는 대로 썼는지"가 아니라 <b>"드문 글자를 썼는지"</b>였어요. 쪼, 쪽처럼 흔한 글자는 괜찮았고, 쫃, 쫏처럼 낯선 글자에서만 발음이 무너졌어요.</p>
+
+<h2>3차: 스타일에 "또렷한 발음"을 적으면?</h2>
+<p>가사는 맞춤법대로 두고, 스타일 끝에 <code>clear korean pronunciation</code>(또렷한 한국어 발음)만 추가해 봤어요.</p>
+<table>
+<tr><th>곡</th><th>결과</th></tr>
+<tr><td>1곡</td><td class="good">발음 문제 없음</td></tr>
+<tr><td>1곡</td><td class="bad">"고민만 하<b>고</b>있었어"에서 뒤쪽 "고"(하고의 고)가 빠져 "고민만 하있었어"로 들림</td></tr>
+</table>
+<p>원문만 넣었을 때보다 <b>뚜렷하게 좋아지지 않았어요.</b> 오히려 1곡은 글자가 빠졌어요. 2곡뿐이라 단정할 순 없지만, 적어도 "이 문구만 넣으면 해결된다"고 할 정도의 효과는 없었어요.</p>
+
+<h2>직접 들어보기</h2>
+<div class="listen">
+<a href="https://suno.com/s/KFzWnwhAlteyuHfN" target="_blank" rel="noopener">▶ <span class="good">쫓겨</span> (원문) · 자연스러움</a>
+<a href="https://suno.com/s/crSUgd46yx05D79a" target="_blank" rel="noopener">▶ <span class="good">쪼껴</span> · 바꿔도 괜찮았던 예</a>
+<a href="https://suno.com/s/wsmfQrwg5g9D0IGX" target="_blank" rel="noopener">▶ <span class="bad">쫃껴</span> · 어색했던 예</a>
+<a href="https://suno.com/s/gLUT7TjiM8bZwqmI" target="_blank" rel="noopener">▶ <span class="bad">쫏겨</span> ① · "쫏"이 빠지고 "겨"만 들림</a>
+<a href="https://suno.com/s/VuOYbwv9U3BtYG70" target="_blank" rel="noopener">▶ <span class="bad">쫏겨</span> ② · "옰"처럼 들림</a>
+<a href="https://suno.com/s/ODl0uwfwBfaRQEnX" target="_blank" rel="noopener">▶ 발음 문구 추가 ① · 문제 없음</a>
+<a href="https://suno.com/s/hBCtPr2mrzHw0d8X" target="_blank" rel="noopener">▶ 발음 문구 추가 ② · "하고"의 "고"가 빠진 예</a>
+</div>
+<p class="muted">링크를 누르면 Suno에서 열려요. 1·2차는 2번째 줄 "하지만 현실에 ○○", 3차는 3번째 줄 "고민만 하고있었어"를 들어보세요.</p>
+
+<h2>실전 팁</h2>
+<div class="box">
+<ol style="margin:0;padding-left:20px">
+<li>먼저 <b>맞춤법대로</b> 쓰고 생성해 보세요.</li>
+<li>특정 단어만 이상하게 들리면, 그 단어만 소리 나는 대로 바꿔 보세요.</li>
+<li>바꿀 때는 <b>평소 자주 보는 글자</b>로 바꾸세요. 낯선 글자(쫃, 쫏 등)는 피하세요.</li>
+<li>스타일에 "clear pronunciation" 같은 문구를 넣는 건 큰 효과가 없었어요. 같은 설정으로 <b>여러 곡 만들어서 잘 나온 걸 고르는 게</b> 더 확실해요.</li>
+</ol>
+</div>
+
+<h2>한계</h2>
+<p class="muted">단어 하나("쫓겨")와 버전당 2곡으로 비교한 결과라 모든 단어에 똑같이 적용된다고 단정할 수는 없어요. Suno는 같은 설정으로 만들어도 매번 결과가 조금씩 달라요. 3차 실험에서도 같은 설정으로 만든 2곡 중 1곡만 글자가 빠졌어요. 그러니 한 곡만 듣고 판단하지 말고 2곡 이상 만들어 보세요. 다른 단어로도 계속 실험해서 업데이트할게요.</p>
+
+<a class="cta" href="../suno-prompt/">스타일 프롬프트 만들기 도구 써보기 →</a>
+</main>
+</body>
+</html>

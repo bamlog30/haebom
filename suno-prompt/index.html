@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suno 프롬프트 생성기 | 해봄</title>
+<meta name="description" content="장르, 분위기, 악기, 보컬을 고르면 Suno AI용 영어 스타일 프롬프트를 자동으로 만들어 줍니다. 무료, 회원가입 없음.">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--text:#1d1d1f;--muted:#6b6b70;--line:#e3e1dc;--accent:#5b4bdb;--accent-soft:#ece9ff;--on-accent:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e22;--text:#f2f2f4;--muted:#a0a0a8;--line:#33333a;--accent:#8f82ff;--accent-soft:#2b2747;--on-accent:#141416}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:24px 16px 140px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:.95rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;margin-bottom:12px}
+h2{font-size:1rem;margin:0 0 2px}
+.hint{color:var(--muted);font-size:.8rem;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:6px 12px;font-size:.88rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+input[type=text],input[type=number]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:.95rem}
+.row{display:flex;gap:8px;align-items:center}
+.row input[type=number]{width:110px}
+.out{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.out-inner{max-width:760px;margin:0 auto}
+#prompt{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;background:var(--accent-soft);border-radius:10px;padding:10px;min-height:44px;word-break:break-word}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px}
+.bar .count{color:var(--muted);font-size:.8rem;margin-right:auto}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-size:.9rem;cursor:pointer;background:var(--accent-soft);color:var(--text)}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.empty{color:var(--muted)}
+.what{font-size:.86rem;margin:0 0 4px}
+.desc{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--line);margin-top:6px;padding:8px 0 4px}
+.desc b{color:var(--text)}
+.desc code{font-size:.8rem;background:var(--accent-soft);color:var(--text);padding:1px 6px;border-radius:6px}
+.note{font-size:.8rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 14px}
+footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="../" style="color:var(--muted);text-decoration:none;font-size:.85rem;display:inline-block;margin-bottom:10px">← 해봄</a>
+<h1>Suno 프롬프트 생성기</h1>
+<p class="sub">원하는 항목을 고르면 Suno의 <b>Style of Music</b> 칸에 붙여 넣을 영어 프롬프트가 만들어져요.</p>
+<p class="note">💡 각 설명은 일반적인 음악 지식을 바탕으로 한 <b>예상 효과</b>예요. 실제 Suno에서 비교 실험한 결과로 계속 업데이트할 예정이에요.</p>
+<div id="groups"></div>
+<section>
+  <h2>템포 (BPM)</h2>
+  <p class="hint">비워두면 넣지 않아요.</p>
+  <div class="row"><input type="number" id="bpm" min="40" max="220" placeholder="예: 92"><span class="hint" style="margin:0">BPM</span></div>
+</section>
+<section>
+  <h2>직접 추가</h2>
+  <p class="hint">목록에 없는 키워드를 영어로 쉼표로 구분해 넣으세요. 예: rainy night, lo-fi tape</p>
+  <input type="text" id="custom" placeholder="extra keywords">
+</section>
+<footer>무료 · 회원가입 없음 · 프롬프트는 Suno에서 결과를 보며 조금씩 바꿔보세요</footer>
+</main>
+
+<div class="out"><div class="out-inner">
+  <div id="prompt" aria-live="polite"></div>
+  <div class="bar">
+    <span class="count" id="count"></span>
+    <button class="btn" id="reset">초기화</button>
+    <button class="btn" id="random">랜덤</button>
+    <button class="btn primary" id="copy">복사</button>
+  </div>
+</div></div>
+
+<script>
+const GROUPS = [
+  {id:"genre", title:"장르", what:"곡의 뼈대를 정해요. 리듬, 악기 구성, 노래 부르는 방식이 가장 크게 바뀌어요.", hint:"1~2개 추천. 3개 이상 섞으면 어느 쪽도 아닌 애매한 곡이 되기 쉬워요", max:3, items:[
+    ["K-pop","k-pop","세련된 편곡과 중독성 있는 후렴. 장르를 오가는 구성이 많아요."],
+    ["K-발라드","korean ballad","피아노·스트링 중심, 후반으로 갈수록 감정이 고조되는 전형적인 발라드 흐름."],
+    ["팝","pop","무난하고 귀에 잘 들어오는 구성. 다른 장르와 섞을 때 기본값으로 좋아요."],
+    ["R&B","r&b","부드러운 그루브, 꺾는 창법(멜리스마)이 많아져요."],
+    ["힙합","hip hop","비트와 리듬 중심. 랩 비중이 커질 수 있어요."],
+    ["트랩","trap","잘게 쪼개진 하이햇과 묵직한 808 베이스. 어둡고 현대적인 느낌."],
+    ["록","rock","일렉 기타와 라이브 드럼이 중심, 에너지가 큰 편."],
+    ["인디록","indie rock","록보다 거칠고 담백한 질감. 가볍고 자연스러운 보컬."],
+    ["얼터너티브","alternative rock","록에 어둡거나 실험적인 분위기를 더해요."],
+    ["팝펑크","pop punk","빠른 템포, 밝고 터지는 기타와 시원한 후렴."],
+    ["어쿠스틱","acoustic","전자음을 줄이고 통기타 같은 생악기 소리 위주로."],
+    ["포크","folk","소박한 통기타와 이야기하듯 부르는 보컬."],
+    ["시티팝","city pop","80년대 일본풍의 세련된 코드와 그루브 있는 베이스."],
+    ["로파이","lo-fi","일부러 낡고 흐릿한 소리, 느긋한 비트. 배경음악 느낌."],
+    ["EDM","edm","전자음 중심, 빌드업 후 터지는 '드롭' 구성."],
+    ["하우스","house","일정하게 쿵쿵 이어지는 4박 킥, 춤추기 좋은 리듬."],
+    ["신스팝","synthpop","신시사이저 중심의 반짝이고 레트로한 팝."],
+    ["재즈","jazz","복잡한 화음, 스윙 리듬, 자유로운 연주."],
+    ["소울","soul","힘 있고 감정을 크게 싣는 보컬, 따뜻한 반주."],
+    ["펑크(Funk)","funk","통통 튀는 베이스와 끊어 치는 기타. 리듬이 가장 중요해요."],
+    ["트로트","trot","특유의 꺾기 창법과 리듬. 다른 장르와 섞이면 결과가 들쭉날쭉할 수 있어요."],
+    ["OST","cinematic ost","드라마·영화 삽입곡처럼 서사적이고 감정이 큰 편곡."],
+    ["드림팝","dream pop","잔향이 많고 흐릿한 기타, 꿈속처럼 떠다니는 보컬."],
+    ["메탈","metal","강하게 왜곡된 기타와 빠르고 무거운 드럼."]]},
+  {id:"mood", title:"분위기", what:"같은 장르 안에서 감정의 방향을 정해요. 코드 진행, 템포감, 보컬 표현에 영향을 줘요.", hint:"2~3개 추천. 정반대 분위기(밝은+어두운)를 같이 고르면 섞여서 흐려져요", max:4, items:[
+    ["슬픈","sad","단조 위주, 느린 흐름. 가장 무난하게 먹히는 감정 태그예요."],
+    ["애절한","heartbreaking","'슬픈'보다 감정이 강하고, 후렴에서 터지는 표현이 늘어나요."],
+    ["몽환적인","dreamy","잔향과 부드러운 소리가 많아지고 경계가 흐려지는 느낌."],
+    ["밝은","upbeat","장조, 경쾌한 리듬. 템포가 빨라지는 경향이 있어요."],
+    ["신나는","energetic","드럼과 리듬이 강해지고 에너지가 커져요."],
+    ["잔잔한","calm","악기 수가 줄고 강약 변화가 작아요."],
+    ["따뜻한","warm","부드럽고 둥근 소리, 아날로그 느낌의 질감."],
+    ["쓸쓸한","lonely","비어 있는 듯한 편곡, 혼자 부르는 느낌의 보컬."],
+    ["희망찬","hopeful","슬픔에서 밝음으로 올라가는 흐름. 후렴이 열리는 느낌."],
+    ["그리운","nostalgic","옛날 느낌의 소리와 코드. '시대감'과 같이 쓰면 효과가 커져요."],
+    ["어두운","dark","저음이 강조되고 긴장감 있는 분위기."],
+    ["강렬한","powerful","보컬과 반주 모두 세게. 후렴에서 크게 터져요."],
+    ["설레는","romantic","부드럽고 달콤한 멜로디, 사랑 노래 분위기."],
+    ["감성적인","emotional","범위가 넓은 태그라 효과가 약할 수 있어요. 다른 분위기와 같이 쓰세요."],
+    ["몽롱한","hazy","소리가 뿌옇고 흐릿하게. 로파이·드림팝과 잘 맞아요."],
+    ["웅장한","epic","스케일이 큰 편곡, 스트링·합창 같은 큰 소리가 늘어나요."]]},
+  {id:"vocal", title:"보컬", what:"누가, 어떤 목소리로 부를지 정해요. 가사 전달감에 가장 직접적으로 영향을 줘요.", hint:"1개 추천. 성별 1개 + 음색 1개 조합도 좋아요", max:2, items:[
+    ["여성 보컬","female vocals","여성 목소리로 고정. 안 정하면 곡마다 성별이 랜덤으로 바뀔 수 있어요."],
+    ["남성 보컬","male vocals","남성 목소리로 고정."],
+    ["듀엣","male and female duet","남녀가 나눠 부르게 유도해요. 구간 태그로 [Male]/[Female]을 지정하면 더 정확해요."],
+    ["허스키","husky vocals","거칠고 쉰 듯한 음색."],
+    ["숨소리 많은","breathy vocals","공기가 섞인 부드러운 음색. 잔잔한 곡에 잘 어울려요."],
+    ["고음 시원한","powerful high notes","후렴에서 고음으로 크게 지르는 표현이 늘어요."],
+    ["속삭이듯","whispery vocals","작고 가까이서 말하듯. 발음이 뭉개질 수 있어요."],
+    ["랩","rap verses","벌스를 랩으로 처리하도록 유도해요."],
+    ["코러스 화음","layered harmonies","여러 겹의 화음 보컬. 후렴이 풍성해져요."],
+    ["연주곡(보컬 없음)","instrumental","노래 없이 반주만. 가사 칸은 비워두세요."]]},
+  {id:"inst", title:"악기", what:"반주에서 어떤 소리를 앞에 세울지 정해요. 고른 악기가 실제로 더 크게 들리는 경향이 있어요.", hint:"2~3개 추천. 너무 많이 넣으면 무시되는 악기가 생겨요", max:4, items:[
+    ["피아노","piano","발라드의 기본. 차분하고 감정적인 반주."],
+    ["어쿠스틱 기타","acoustic guitar","통기타. 담백하고 자연스러운 느낌."],
+    ["일렉 기타","electric guitar","록·밴드 느낌. 에너지가 커져요."],
+    ["베이스","bass","저음이 단단해지고 그루브가 살아나요."],
+    ["신스","synth","전자음. 현대적이거나 레트로한 느낌."],
+    ["808","808 bass","힙합·트랩의 묵직하게 울리는 저음."],
+    ["스트링","strings","바이올린 등 현악기. 웅장하고 감동적인 느낌."],
+    ["드럼","live drums","실제 연주한 듯한 드럼. 밴드 느낌."],
+    ["드럼머신","drum machine","기계적이고 일정한 비트. 전자음악 느낌."],
+    ["색소폰","saxophone","재즈·시티팝 느낌의 관악기 솔로."],
+    ["첼로","cello","낮고 깊은 현악기. 쓸쓸하고 무게감 있게."],
+    ["오르간","organ","가스펠·빈티지 느낌의 지속음."],
+    ["브라스","brass","트럼펫 등 금관악기. 화려하고 힘 있게."]]},
+  {id:"era", title:"시대감", what:"그 시대 음악의 녹음 질감, 악기, 편곡 습관을 흉내내요.", hint:"선택. 분위기 '그리운'과 같이 쓰면 효과가 커져요", max:1, items:[
+    ["80년대","80s","신스, 큰 잔향의 드럼, 반짝이는 소리."],
+    ["90년대","90s","R&B·발라드 황금기 느낌, 따뜻한 녹음."],
+    ["2000년대","2000s","2000년대 가요·팝 느낌의 편곡."],
+    ["Y2K","y2k","2000년 전후의 반짝이고 디지털한 팝 감성."],
+    ["모던","modern","요즘 음원처럼 깔끔하고 단단한 소리."]]},
+  {id:"prod", title:"사운드 질감", what:"녹음·믹스의 질감과 곡의 전개 방식을 정해요. 같은 곡이라도 '소리의 느낌'이 달라져요.", hint:"선택. 1~2개면 충분해요", max:3, items:[
+    ["깔끔한 믹스","polished production","잡음 없이 또렷하고 정돈된 소리. 상업 음원 같은 느낌."],
+    ["로우파이","lo-fi texture","테이프처럼 낡고 흐릿한 소리, 약간의 잡음."],
+    ["공간감 큰","reverb-heavy","잔향(울림)이 많아 넓은 공간에서 부르는 느낌. 발음은 조금 흐려질 수 있어요."],
+    ["미니멀","minimal arrangement","악기 수를 줄여 보컬이 앞으로 나와요. 가사 전달에 유리해요."],
+    ["빌드업","building intensity","처음엔 조용하다가 뒤로 갈수록 악기와 에너지가 쌓여요."],
+    ["드라마틱 후렴","anthemic chorus","후렴을 크게, 따라 부르기 좋게 터뜨려요."],
+    ["라이브 느낌","live band feel","합주하는 듯한 자연스러운 흔들림과 생동감."],
+    ["빈티지","vintage warmth","오래된 장비로 녹음한 듯한 따뜻하고 둥근 소리."]]}
+];
+const state = {}, lastTapped = {}; GROUPS.forEach(g=>state[g.id]=[]);
+const $ = s=>document.querySelector(s);
+
+function render(){
+  $("#groups").innerHTML = GROUPS.map(g=>{
+    const t = lastTapped[g.id] && g.items.find(x=>x[1]===lastTapped[g.id]);
+    return `<section><h2>${g.title}</h2><p class="what">${g.what}</p><p class="hint">${g.hint} · 최대 ${g.max}개</p><div class="chips">${
+    g.items.map(([ko,en])=>`<button class="chip" data-g="${g.id}" data-v="${en}" aria-pressed="${state[g.id].includes(en)}">${ko}</button>`).join("")
+  }</div><div class="desc">${t ? `<b>${t[0]}</b> <code>${t[1]}</code><br>${t[2]}` : "버튼을 누르면 효과 설명이 여기에 나와요"}</div></section>`}).join("");
+  update();
+}
+function build(){
+  const parts = [...state.genre, ...state.mood, ...state.vocal, ...state.inst, ...state.era, ...state.prod];
+  const bpm = parseInt($("#bpm").value,10); if(bpm>=40 && bpm<=220) parts.push(bpm+" bpm");
+  $("#custom").value.split(",").map(s=>s.trim()).filter(Boolean).forEach(s=>parts.push(s));
+  return [...new Set(parts)].join(", ");
+}
+function update(){
+  const p = build();
+  $("#prompt").innerHTML = p ? p.replace(/</g,"&lt;") : '<span class="empty">위에서 항목을 골라보세요</span>';
+  $("#count").textContent = p.length + "자";
+}
+$("#groups").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  const g = GROUPS.find(x=>x.id===b.dataset.g), arr = state[g.id], v = b.dataset.v, i = arr.indexOf(v);
+  lastTapped[g.id] = v;
+  if(i>=0) arr.splice(i,1); else { if(arr.length>=g.max) arr.shift(); arr.push(v); }
+  render();
+});
+["#bpm","#custom"].forEach(s=>$(s).addEventListener("input", update));
+$("#reset").onclick = ()=>{ GROUPS.forEach(g=>{state[g.id]=[];delete lastTapped[g.id]}); $("#bpm").value=""; $("#custom").value=""; render(); };
+$("#random").onclick = ()=>{
+  const pick=(g,n)=>[...g.items].sort(()=>Math.random()-.5).slice(0,n).map(x=>x[1]);
+  const cnt={genre:1,mood:2,vocal:1,inst:2,era:Math.random()<.4?1:0,prod:1};
+  GROUPS.forEach(g=>state[g.id]=pick(g,cnt[g.id]));
+  $("#bpm").value = 70 + Math.floor(Math.random()*60);
+  render();
+};
+$("#copy").onclick = async ()=>{
+  const p = build(); if(!p) return;
+  try{ await navigator.clipboard.writeText(p); }catch{ const t=document.createElement("textarea"); t.value=p; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  const b=$("#copy"); b.textContent="복사됨!"; setTimeout(()=>b.textContent="복사",1200);
+};
+render();
+</script>
+</body>
+</html>
